@@ -1,0 +1,10 @@
+.vscode/
+.DS_Store
+__pycache__/
+*.pyc
+
+# Local backups — do not publish
+assets/pointclouds_bak/
+assets/pointclouds_full_bak_*/
+assets/pointclouds/*_bak_*/
+assets/nvs-visual_bak/

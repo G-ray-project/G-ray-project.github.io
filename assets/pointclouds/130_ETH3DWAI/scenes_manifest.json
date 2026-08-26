@@ -1,0 +1,57 @@
+[
+  {
+    "id": "kicker_0009",
+    "image": "./assets/pointclouds/130_ETH3DWAI/inputs/kicker_0009_images.png",
+    "methods": [
+      "g_ray_pred",
+      "gt",
+      "mapa_csfm_pred",
+      "vggt_omega_pred"
+    ],
+    "missing": []
+  },
+  {
+    "id": "terrains_0005",
+    "image": "./assets/pointclouds/130_ETH3DWAI/inputs/terrains_0005_images.png",
+    "methods": [
+      "g_ray_pred",
+      "gt",
+      "mapa_csfm_pred",
+      "vggt_omega_pred"
+    ],
+    "missing": []
+  },
+  {
+    "id": "terrains_0006",
+    "image": "./assets/pointclouds/130_ETH3DWAI/inputs/terrains_0006_images.png",
+    "methods": [
+      "g_ray_pred",
+      "gt",
+      "mapa_csfm_pred",
+      "vggt_omega_pred"
+    ],
+    "missing": []
+  },
+  {
+    "id": "terrains_0007",
+    "image": "./assets/pointclouds/130_ETH3DWAI/inputs/terrains_0007_images.png",
+    "methods": [
+      "g_ray_pred",
+      "gt",
+      "mapa_csfm_pred",
+      "vggt_omega_pred"
+    ],
+    "missing": []
+  },
+  {
+    "id": "terrains_0009",
+    "image": "./assets/pointclouds/130_ETH3DWAI/inputs/terrains_0009_images.png",
+    "methods": [
+      "g_ray_pred",
+      "gt",
+      "mapa_csfm_pred",
+      "vggt_omega_pred"
+    ],
+    "missing": []
+  }
+]

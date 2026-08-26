@@ -1,0 +1,68 @@
+[
+  {
+    "id": "c4c04e6d6c_seq03",
+    "image": "./assets/pointclouds/300_ScanNetPPMixedFisheyeWAI/inputs/c4c04e6d6c_seq03_images.png",
+    "methods": [
+      "g_ray_pred",
+      "gt",
+      "mapa_csfm_pred",
+      "vggt_omega_pred"
+    ],
+    "missing": []
+  },
+  {
+    "id": "0d2ee665be_0002",
+    "image": "./assets/pointclouds/300_ScanNetPPMixedFisheyeWAI/inputs/0d2ee665be_0002_images.png",
+    "methods": [
+      "g_ray_pred",
+      "gt",
+      "mapa_csfm_pred",
+      "vggt_omega_pred"
+    ],
+    "missing": []
+  },
+  {
+    "id": "25f3b7a318_0001",
+    "image": "./assets/pointclouds/300_ScanNetPPMixedFisheyeWAI/inputs/25f3b7a318_0001_images.png",
+    "methods": [
+      "g_ray_pred",
+      "gt",
+      "mapa_csfm_pred",
+      "vggt_omega_pred"
+    ],
+    "missing": []
+  },
+  {
+    "id": "3db0a1c8f3_0005",
+    "image": "./assets/pointclouds/300_ScanNetPPMixedFisheyeWAI/inputs/3db0a1c8f3_0005_images.png",
+    "methods": [
+      "g_ray_pred",
+      "gt",
+      "mapa_csfm_pred",
+      "vggt_omega_pred"
+    ],
+    "missing": []
+  },
+  {
+    "id": "c4c04e6d6c_0002",
+    "image": "./assets/pointclouds/300_ScanNetPPMixedFisheyeWAI/inputs/c4c04e6d6c_0002_images.png",
+    "methods": [
+      "g_ray_pred",
+      "gt",
+      "mapa_csfm_pred",
+      "vggt_omega_pred"
+    ],
+    "missing": []
+  },
+  {
+    "id": "e7af285f7d_0005",
+    "image": "./assets/pointclouds/300_ScanNetPPMixedFisheyeWAI/inputs/e7af285f7d_0005_images.png",
+    "methods": [
+      "g_ray_pred",
+      "gt",
+      "mapa_csfm_pred",
+      "vggt_omega_pred"
+    ],
+    "missing": []
+  }
+]

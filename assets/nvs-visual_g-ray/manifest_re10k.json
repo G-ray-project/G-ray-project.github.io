@@ -1,0 +1,69 @@
+[
+  {
+    "scene": 0,
+    "uid": "3edff71624eac3ee",
+    "n_ref": 2,
+    "context": [
+      16,
+      67
+    ],
+    "n_target": 30,
+    "ok": true
+  },
+  {
+    "scene": 1,
+    "uid": "6fe442e8ab09fe70",
+    "n_ref": 2,
+    "context": [
+      21,
+      76
+    ],
+    "n_target": 30,
+    "ok": true
+  },
+  {
+    "scene": 2,
+    "uid": "9654656bfbf9e580",
+    "n_ref": 2,
+    "context": [
+      0,
+      46
+    ],
+    "n_target": 30,
+    "ok": true
+  },
+  {
+    "scene": 3,
+    "uid": "66f2224ed4e57796",
+    "n_ref": 2,
+    "context": [
+      8,
+      58
+    ],
+    "n_target": 30,
+    "ok": true
+  },
+  {
+    "scene": 4,
+    "uid": "5effc5aba4ed1611",
+    "n_ref": 2,
+    "context": [
+      3,
+      64
+    ],
+    "n_target": 30,
+    "ok": true
+  },
+  {
+    "scene": 5,
+    "uid": "24f06a46ea08c03c",
+    "n_ref": 2,
+    "context": [
+      0,
+      50
+    ],
+    "n_target": 51,
+    "ok": true,
+    "note": "fig_supp_re10k_z20 last-row / Fig.1 teaser; smooth FoV z=2.0 k1ctx"
+  }
+]

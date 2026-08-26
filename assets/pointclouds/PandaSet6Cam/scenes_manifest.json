@@ -1,0 +1,57 @@
+[
+  {
+    "id": "028_0001",
+    "image": "./assets/pointclouds/PandaSet6Cam/inputs/028_0001_images.png",
+    "methods": [
+      "g_ray_pred",
+      "gt",
+      "mapa_csfm_pred",
+      "vggt_omega_pred"
+    ],
+    "missing": []
+  },
+  {
+    "id": "039_0000",
+    "image": "./assets/pointclouds/PandaSet6Cam/inputs/039_0000_images.png",
+    "methods": [
+      "g_ray_pred",
+      "gt",
+      "mapa_csfm_pred",
+      "vggt_omega_pred"
+    ],
+    "missing": []
+  },
+  {
+    "id": "069_0000",
+    "image": "./assets/pointclouds/PandaSet6Cam/inputs/069_0000_images.png",
+    "methods": [
+      "g_ray_pred",
+      "gt",
+      "mapa_csfm_pred",
+      "vggt_omega_pred"
+    ],
+    "missing": []
+  },
+  {
+    "id": "070_0000",
+    "image": "./assets/pointclouds/PandaSet6Cam/inputs/070_0000_images.png",
+    "methods": [
+      "g_ray_pred",
+      "gt",
+      "mapa_csfm_pred",
+      "vggt_omega_pred"
+    ],
+    "missing": []
+  },
+  {
+    "id": "139_0000",
+    "image": "./assets/pointclouds/PandaSet6Cam/inputs/139_0000_images.png",
+    "methods": [
+      "g_ray_pred",
+      "gt",
+      "mapa_csfm_pred",
+      "vggt_omega_pred"
+    ],
+    "missing": []
+  }
+]

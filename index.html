@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+    content="G-ray: Ray-Level Relative Geometric Position Encoding for Multi-View Geometry Transformers under Camera Heterogeneity">
+  <meta name="keywords" content="positional encoding, multi-view transformer, 3D vision, RoPE">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>G-ray: Ray-Level Relative Geometric Position Encoding for Multi-View Geometry Transformers under Camera Heterogeneity</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/g-ray-symbol.svg">
+  <link rel="alternate icon" type="image/png" href="./assets/g-ray-symbol.png">
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro|Caveat">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <script src="https://cdn.plot.ly/plotly-3.3.0.min.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  
+  <style>
+    :root {
+      --primary-color: #3273dc;
+      --secondary-color: #c9a227;
+      --dark-gray: #555;
+      --light-gray: #666;
+    }
+
+    body {
+      font-family: 'Noto Sans', sans-serif;
+    }
+
+    .publication-title {
+      font-family: 'Google Sans', sans-serif;
+    }
+
+    .tldr-section {
+      padding: 2rem 0;
+    }
+
+    .tldr-card {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+
+    .abstract-block {
+      background: white;
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      border: 1px solid #eee;
+    }
+
+    .abstract-summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1.25rem;
+      color: var(--primary-color);
+      list-style: none;
+      outline: none;
+      text-align: center;
+    }
+
+    .abstract-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .abstract-summary::after {
+      content: '▸';
+      margin-left: 0.5rem;
+      transition: transform 0.2s ease;
+      display: inline-block;
+    }
+
+    details[open] .abstract-summary::after {
+      transform: rotate(90deg);
+    }
+
+    .abstract-content {
+      margin-top: 0.75rem;
+      color: var(--light-gray);
+      line-height: 1.6;
+      text-align: justify;
+      text-justify: inter-word;
+    }
+
+    .tldr-pill {
+      background: var(--primary-color);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      margin-right: 0.75rem;
+    }
+
+    .tldr-heading {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .tldr-list {
+      list-style: none;
+      list-style-type: none;
+      padding-left: 0;
+      margin-left: 0;
+    }
+
+    .tldr-list li {
+      list-style: none;
+      padding: 0.5rem 0;
+      padding-left: 1.5rem;
+      position: relative;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .tldr-list li:hover {
+      background-color: #f5f5f5;
+      border-radius: 4px;
+    }
+
+    .tldr-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--primary-color);
+      font-size: 1.2rem;
+      line-height: 1;
+      animation: wave-blink 2s ease-in-out infinite;
+    }
+
+    @keyframes wave-blink {
+      0%, 100% { 
+        opacity: 0.4;
+        transform: scale(1);
+      }
+      25% { 
+        opacity: 1;
+        transform: scale(1.2);
+      }
+      50% { 
+        opacity: 0.6;
+        transform: scale(1.1);
+      }
+      75% { 
+        opacity: 1;
+        transform: scale(1.3);
+      }
+    }
+
+    .section-subtitle {
+      color: var(--light-gray);
+      margin-top: -0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .property-card {
+      background: white;
+      border-radius: 8px;
+      padding: 1rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      text-align: center;
+      height: 100%;
+    }
+
+    .property-card h4 {
+      color: var(--primary-color);
+      margin-top: 0.5rem;
+    }
+
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+    }
+
+    .comparison-table th,
+    .comparison-table td {
+      padding: 0.75rem 1rem;
+      text-align: center;
+      border: 1px solid #ddd;
+    }
+
+    .comparison-table th {
+      background: #a8d4f0;
+      color: #333;
+    }
+
+    .comparison-table tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+
+    .check-mark {
+      color: #22c55e;
+      font-size: 1.25rem;
+    }
+
+    .cross-mark {
+      color: #ef4444;
+      font-size: 1.25rem;
+    }
+
+    /* Image placeholder styles */
+    .image-placeholder {
+      background: linear-gradient(135deg, #e0e0e0 0%, #f5f5f5 100%);
+      border: 2px dashed #ccc;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #999;
+      font-size: 0.9rem;
+      min-height: 200px;
+    }
+
+    .image-placeholder.tall {
+      min-height: 400px;
+    }
+
+    .image-placeholder.medium {
+      min-height: 300px;
+    }
+
+    /* Video comparison slider */
+    .video-comparison-container {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 8px;
+      background: #000;
+    }
+
+    .video-comparison-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1/1;
+    }
+
+    /* RE10K / landscape: keep native 16:9 (no square stretch) */
+    .video-comparison-container.aspect-16x9 {
+      max-width: 720px;
+    }
+    .video-comparison-container.aspect-16x9 .video-comparison-wrapper {
+      aspect-ratio: 16/9;
+    }
+    .video-comparison-container.aspect-16x9 .video-comparison-wrapper video {
+      object-fit: contain;
+      background: #000;
+    }
+    #scene-selector-re10k-fov .ref-image {
+      width: 96px;
+      height: 54px; /* 16:9 */
+      object-fit: cover;
+    }
+
+    .video-comparison-wrapper video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .video-left {
+      clip-path: inset(0 50% 0 0);
+    }
+
+    .video-right {
+      clip-path: inset(0 0 0 50%);
+    }
+
+    .comparison-slider {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 4px;
+      height: 100%;
+      background: white;
+      cursor: ew-resize;
+      z-index: 10;
+      transform: translateX(-50%);
+    }
+
+    .comparison-slider::before {
+      content: "⟨ ⟩";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 8px 4px;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #333;
+      white-space: nowrap;
+    }
+
+    .video-label {
+      position: absolute;
+      bottom: 10px;
+      padding: 4px 12px;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      z-index: 5;
+    }
+
+    .video-label.left {
+      left: 10px;
+    }
+
+    .video-label.right {
+      right: 10px;
+    }
+
+    .method-selector {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    .method-selector button {
+      padding: 0.5rem 1rem;
+      border: 2px solid #ddd;
+      background: white;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .method-selector button:hover {
+      border-color: var(--primary-color);
+    }
+
+    .method-selector button.active {
+      background: var(--primary-color);
+      color: white;
+      border-color: var(--primary-color);
+    }
+
+    /* Scene selector / thumbnail scroll */
+    .scene-selector {
+      display: flex;
+      gap: 0.75rem;
+      overflow-x: auto;
+      padding: 1.5rem 0;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      justify-content: flex-start;
+    }
+
+    .scene-selector::before,
+    .scene-selector::after {
+      content: '';
+      flex: 1;
+    }
+
+    .scene-selector::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .scene-selector::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+
+    .scene-selector::-webkit-scrollbar-thumb {
+      background: #888;
+      border-radius: 10px;
+    }
+
+    .scene-item {
+      flex: 0 0 auto;
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.3s;
+      background: white;
+    }
+
+    .scene-item:hover {
+      border-color: var(--primary-color);
+      box-shadow: 0 2px 8px rgba(50, 115, 220, 0.2);
+    }
+
+    .scene-item.active {
+      border-color: var(--primary-color);
+      box-shadow: 0 4px 12px rgba(50, 115, 220, 0.3);
+      background: rgba(50, 115, 220, 0.05);
+    }
+
+    .scene-item .ref-image {
+      width: 60px;
+      height: 60px;
+      border-radius: 4px;
+      object-fit: cover;
+      border: 1px solid #ddd;
+    }
+
+    /* PandaSet-6Cam montages are a wide 6-view strip; keep the full image visible. */
+    #stereo-scene-selector .scene-item .ref-image.ref-image-wide {
+      width: 156px;
+      height: 60px;
+      object-fit: contain;
+      background: #f3f3f3;
+    }
+
+    .scene-item .scene-id-label {
+      font-size: 10px;
+      line-height: 1.2;
+      color: #555;
+      max-width: 72px;
+      word-break: break-all;
+    }
+
+    /* Two-row figure grid */
+    .two-row-figure {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    .two-row-figure .figure-item {
+      text-align: center;
+    }
+
+    .two-row-figure .figure-item img,
+    .two-row-figure .figure-item .image-placeholder {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: contain;
+    }
+
+    .two-row-figure .figure-item p {
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--light-gray);
+    }
+
+    /* Depth comparison styles */
+    .depth-comparison {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .depth-item {
+      text-align: center;
+    }
+
+    .depth-item img,
+    .depth-item .image-placeholder {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .depth-item p {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--light-gray);
+    }
+
+    /* Stereo point cloud grid — 2×2 (GT / Ours / MapAnything / VGGT-Ω) */
+    .stereo-pointcloud-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+      margin-top: 1rem;
+      max-width: 920px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .stereo-pointcloud-item {
+      text-align: center;
+    }
+
+    .stereo-pointcloud-item .pointcloud-container {
+      width: 100%;
+      height: 320px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      background: #fafafa;
+    }
+
+    .stereo-pointcloud-item p {
+      margin-top: 0.25rem;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--dark-gray);
+    }
+
+    @media (max-width: 768px) {
+      .stereo-pointcloud-grid {
+        grid-template-columns: 1fr;
+      }
+      .stereo-pointcloud-item .pointcloud-container {
+        height: 240px;
+      }
+    }
+
+    /* Custom video player controls */
+    .custom-video-container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .custom-video-container video {
+      width: 100%;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .video-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      margin-top: 8px;
+    }
+
+    .play-pause-btn {
+      background: none;
+      border: none;
+      color: #666;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s;
+    }
+
+    .play-pause-btn:hover {
+      color: var(--primary-color);
+    }
+
+    .progress-container {
+      flex: 1;
+      height: 4px;
+      background: #e0e0e0;
+      border-radius: 2px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--primary-color);
+      border-radius: 2px;
+      width: 0%;
+      position: relative;
+      pointer-events: none;
+    }
+
+    .progress-bar::after {
+      content: '';
+      position: absolute;
+      right: -5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 10px;
+      height: 10px;
+      background: var(--primary-color);
+      border-radius: 50%;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .progress-container:hover .progress-bar::after,
+    .progress-container.dragging .progress-bar::after {
+      opacity: 1;
+    }
+
+    .time-display {
+      color: #888;
+      font-size: 0.75rem;
+      font-family: monospace;
+      min-width: 80px;
+      text-align: right;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .two-row-figure {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <div class="is-flex is-align-items-center is-justify-content-center" style="gap:0.75rem; margin-bottom:0.25rem;">
+            <img src="./assets/g-ray-symbol.svg" alt="G-ray icon" style="height: 3.75rem;" />
+           
+            <h1 class="title is-1 publication-title" style="margin:0; letter-spacing: 0.02em;">
+              <img src="./assets/g-ray-title.svg" alt="G-ray" style="height: 3.5rem;" />
+            </h1>
+          </div>
+          <h3 class="title is-3 publication-title">
+            <!-- <span style="color: #3273dc; font-weight: 700;">Geometric-Grounded Positional Encoding</span>
+            <span style="font-weight: 400; color: #666;">for</span>
+            <span style="color: #c9a227; font-style: italic; font-weight: 500;">Multi-View Transformers</span> -->
+            Ray-Level Relative Geometric Position Encoding for Multi-View Geometry Transformers under Camera Heterogeneity
+        </h3>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">Shuo Zhang<sup>1</sup>&nbsp;&nbsp;</span>
+            <span class="author-block">Xin Su<sup>1</sup>&nbsp;&nbsp;</span>
+            <span class="author-block">Wei Wang<sup>1</sup>&nbsp;&nbsp;</span>
+            <span class="author-block">Jun Liu<sup>1</sup>&nbsp;&nbsp;</span>
+            <span class="author-block">Xinrui Zeng<sup>1</sup>&nbsp;&nbsp;</span>
+            <span class="author-block">Yongsen Chen<sup>1</sup>&nbsp;&nbsp;</span>
+            <span class="author-block">Bin Luo<sup>1&dagger;</sup></span>
+          </div>
+
+          <div class="is-size-6 publication-authors">
+            <span class="author-block"><sup>1</sup> Wuhan University</span>
+            <br>
+            <span class="author-block"><sup>&dagger;</sup> Corresponding author.</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <span class="link-block">
+                <!-- href TBD: arXiv -->
+                <a href="#" class="external-link button is-normal is-rounded is-dark" aria-disabled="true" onclick="return false;">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <!-- href TBD: code repository -->
+                <a href="#" class="external-link button is-normal is-rounded is-dark" aria-disabled="true" onclick="return false;">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Abstract Section -->
+<section class="section" id="abstract">
+  <div class="container is-max-desktop">
+    <details class="abstract-block">
+      <summary class="abstract-summary">Abstract</summary>
+      <div class="abstract-content">
+        <p>
+          We study relative position encoding for multi-view geometry Transformers under camera heterogeneity, where input cameras differ in viewpoint and in imaging geometry such as FoV and projection model.
+          Existing relative position encodings commonly derive positional phases from image-plane coordinates.
+          Because the physical meaning of an image coordinate is defined by a view-specific projection, the same relation between viewing rays can receive different phases across cameras, providing an inconsistent geometric cue for cross-camera attention.
+        </p>
+        <p>
+          We propose <strong>G-ray</strong>, a relative position encoding that lifts the positional coordinate from the image plane to camera-local ray-angle space.
+          Because a ray angle carries the same physical meaning in every camera, the rotary phase of a token pair is determined by the angular relation between their viewing rays, so the same relation receives the same phase whichever cameras it connects and heterogeneous views no longer require projection-specific treatment.
+          The encoding adds no learned parameters and retains complementary geometric cues already present in the underlying model.
+        </p>
+        <p>
+          Across a fixed automotive rig, controlled FoV variation, and mixed-projection ScanNet++ inputs, it leads all six three-dataset average metrics at 50 views among systems with complete results.
+          On the 16-view mixed-projection ScanNet++ setting, which combines non-pinhole DSLR views with pinhole iPhone views and uses ray-depth evaluation, G-ray reduces pointmap error from 0.227 to 0.059 and depth relative error from 0.180 to 0.047 relative to MapAnything with calibrated camera input.
+          A compact matched reconstruction ablation provides supporting evidence, favoring G-ray over grid-index RoPE and absolute CamRay conditioning on all six reported metrics within the evaluated low-budget protocol.
+          NVS experiments with GTA and RayRoPE further support the coordinate-replacement principle under viewpoint and imaging-geometry variation.
+        </p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- Teaser video -->
+<section class="section" id="problem">
+  <div class="container is-max-desktop">
+    <div class="content has-text-centered">
+      <div class="custom-video-container">
+        <video id="teaser-video" autoplay muted playsinline preload="auto" src="./assets/web-teaser.mp4?v=202608261653" data-src="./assets/web-teaser.mp4?v=202608261653">
+          Your browser does not support the video tag.
+        </video>
+        <div class="video-controls">
+          <button type="button" class="play-pause-btn" id="teaser-play-pause-btn">
+            <i class="fas fa-pause"></i>
+          </button>
+          <div class="progress-container" id="teaser-progress-container">
+            <div class="progress-bar" id="teaser-progress-bar"></div>
+          </div>
+          <span class="time-display" id="teaser-time-display">0:00 / 0:00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Heterogeneous-camera 3D reconstruction -->
+<section class="section" id="depth-estimation">
+  <div class="container is-max-desktop">
+    <h2 class="title is-4">G-ray for 3D Reconstruction under Camera Heterogeneity</h2>
+    <div class="content has-text-justified">
+      <p>
+        We compare feed-forward 3D reconstruction when the input cameras differ in viewpoint, FoV, and projection model.
+        G-ray maps their image-plane positions to camera-local ray angles, providing relative attention with a common positional interface across heterogeneous camera inputs.
+      </p>
+    </div>
+
+    <!-- Point cloud visualization grid (populated as 2×2 by JS) -->
+    <div class="stereo-pointcloud-grid">
+      <div class="stereo-pointcloud-item">
+        <div id="pointcloud-gt" class="pointcloud-container"></div>
+        <p>Ground Truth</p>
+      </div>
+      <div class="stereo-pointcloud-item">
+        <div id="pointcloud-g-ray-pred" class="pointcloud-container"></div>
+        <p>G-ray (w/C)</p>
+      </div>
+      <div class="stereo-pointcloud-item">
+        <div id="pointcloud-mapa-csfm-pred" class="pointcloud-container"></div>
+        <p>MapAnything (w/C)</p>
+      </div>
+      <div class="stereo-pointcloud-item">
+        <div id="pointcloud-vggt-omega-pred" class="pointcloud-container"></div>
+        <p>VGGT-&Omega; (w/o C)</p>
+      </div>
+    </div>
+
+    <!-- Dataset selector -->
+    <p class="has-text-centered" style="margin-top: 1.5rem; margin-bottom: 0.25rem;"><strong>Select Dataset:</strong></p>
+    <div class="method-selector" id="pointcloud-dataset-selector" style="margin-bottom: 0.5rem;"></div>
+
+    <!-- Scene selector for stereo depth (below visuals) -->
+    <p class="has-text-centered is-size-12" style="margin-top: 0.5rem; margin-bottom: -1.5rem;"><strong>Select Scene (Input Views):</strong></p>
+    <div class="scene-selector" id="stereo-scene-selector"></div>
+  </div>
+</section>
+
+
+
+<!-- Section 7c: Unified FoV NVS Comparison (RE10K + Objaverse) -->
+
+<style>
+  #nvs-comparison-fov-unified .video-comparison-container {
+    max-width: 720px;
+    background: #fff;
+  }
+  #nvs-comparison-fov-unified .video-comparison-wrapper {
+    aspect-ratio: 16/9;
+    background: #fff;
+  }
+  #nvs-comparison-fov-unified .video-comparison-wrapper video {
+    object-fit: contain;
+    background: #fff;
+  }
+  #scene-selector-fov-unified .scene-item {
+    position: relative;
+    align-items: center;
+  }
+  #scene-selector-fov-unified .scene-tag {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    z-index: 2;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 3px;
+    background: rgba(0,0,0,0.65);
+    color: #fff;
+  }
+  #scene-selector-fov-unified .ref-image.ref-16x9 {
+    width: 96px;
+    height: 54px;
+    object-fit: cover;
+  }
+</style>
+
+<section class="section" id="nvs-comparison-fov-unified" data-asset-v="b1da918d0e">
+  <div class="container is-max-desktop">
+    <h2 class="title is-4">G-ray for Novel-View Synthesis under FoV Variation</h2>
+
+    <div class="content has-text-justified">
+      <p>
+        We train the LVSM model with different positional encodings under FoV variation and compare their novel-view synthesis results below.
+      </p>
+    </div>
+
+    <div style="display: flex; gap: 2rem; justify-content: center; margin-bottom: 1rem; flex-wrap: wrap;">
+      <div>
+        <p class="has-text-centered is-size-7" style="margin-bottom: 0.5rem;"><strong>Left Video:</strong></p>
+        <div class="method-selector" id="left-method-selector-fov-unified">
+          <button data-method="gt">Ground Truth</button>
+          <button data-method="plucker">Plücker</button>
+          <button data-method="prope">PRoPE</button>
+          <button data-method="gta">GTA</button>
+          <button data-method="gta_g_ray">GTA + G-ray</button>
+          <button data-method="rayrope" class="active">RayRoPE</button>
+          <button data-method="rayrope_g_ray">RayRoPE + G-ray</button>
+        </div>
+      </div>
+      <div>
+        <p class="has-text-centered is-size-7" style="margin-bottom: 0.5rem;"><strong>Right Video:</strong></p>
+        <div class="method-selector" id="right-method-selector-fov-unified">
+          <button data-method="gt">Ground Truth</button>
+          <button data-method="plucker">Plücker</button>
+          <button data-method="prope">PRoPE</button>
+          <button data-method="gta">GTA</button>
+          <button data-method="gta_g_ray">GTA + G-ray</button>
+          <button data-method="rayrope">RayRoPE</button>
+          <button data-method="rayrope_g_ray" class="active">RayRoPE + G-ray</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="video-comparison-container" id="nvs-video-container-fov-unified">
+      <div class="video-comparison-wrapper">
+        <video class="video-left" id="video-left-fov-unified" muted loop playsinline preload="auto"></video>
+        <video class="video-right" id="video-right-fov-unified" muted loop playsinline preload="auto"></video>
+        <div class="comparison-slider" id="comparison-slider-fov-unified"></div>
+        <div class="video-label left" id="label-left-fov-unified">RayRoPE</div>
+        <div class="video-label right" id="label-right-fov-unified">RayRoPE + G-ray</div>
+      </div>
+    </div>
+
+    <p class="has-text-centered is-size-12" style="margin-top: 2rem; margin-bottom: -1.5rem;">
+      <strong>Select Scene</strong>:
+    </p>
+    <div class="scene-selector" id="scene-selector-fov-unified">
+      <div class="scene-item active" data-scene="0" data-dataset="re10k" data-aspect="16x9" data-uid="3edff71624eac3ee" title="RE10K #0">
+        <span class="scene-tag">RE10K</span>
+        <img src="./assets/nvs-visual_g-ray/re10k_0_ref0.png?v=b1da918d0e" alt="RE10K 0 Ref 0" class="ref-image ref-16x9">
+        <img src="./assets/nvs-visual_g-ray/re10k_0_ref1.png?v=b1da918d0e" alt="RE10K 0 Ref 1" class="ref-image ref-16x9">
+      </div>
+      <div class="scene-item" data-scene="1" data-dataset="re10k" data-aspect="16x9" data-uid="6fe442e8ab09fe70" title="RE10K #1">
+        <span class="scene-tag">RE10K</span>
+        <img src="./assets/nvs-visual_g-ray/re10k_1_ref0.png?v=b1da918d0e" alt="RE10K 1 Ref 0" class="ref-image ref-16x9">
+        <img src="./assets/nvs-visual_g-ray/re10k_1_ref1.png?v=b1da918d0e" alt="RE10K 1 Ref 1" class="ref-image ref-16x9">
+      </div>
+      <div class="scene-item" data-scene="2" data-dataset="re10k" data-aspect="16x9" data-uid="9654656bfbf9e580" title="RE10K #2">
+        <span class="scene-tag">RE10K</span>
+        <img src="./assets/nvs-visual_g-ray/re10k_2_ref0.png?v=b1da918d0e" alt="RE10K 2 Ref 0" class="ref-image ref-16x9">
+        <img src="./assets/nvs-visual_g-ray/re10k_2_ref1.png?v=b1da918d0e" alt="RE10K 2 Ref 1" class="ref-image ref-16x9">
+      </div>
+      <div class="scene-item" data-scene="3" data-dataset="re10k" data-aspect="16x9" data-uid="66f2224ed4e57796" title="RE10K #3">
+        <span class="scene-tag">RE10K</span>
+        <img src="./assets/nvs-visual_g-ray/re10k_3_ref0.png?v=b1da918d0e" alt="RE10K 3 Ref 0" class="ref-image ref-16x9">
+        <img src="./assets/nvs-visual_g-ray/re10k_3_ref1.png?v=b1da918d0e" alt="RE10K 3 Ref 1" class="ref-image ref-16x9">
+      </div>
+      <div class="scene-item" data-scene="4" data-dataset="re10k" data-aspect="16x9" data-uid="5effc5aba4ed1611" title="RE10K #4">
+        <span class="scene-tag">RE10K</span>
+        <img src="./assets/nvs-visual_g-ray/re10k_4_ref0.png?v=b1da918d0e" alt="RE10K 4 Ref 0" class="ref-image ref-16x9">
+        <img src="./assets/nvs-visual_g-ray/re10k_4_ref1.png?v=b1da918d0e" alt="RE10K 4 Ref 1" class="ref-image ref-16x9">
+      </div>
+      <div class="scene-item" data-scene="5" data-dataset="re10k" data-aspect="16x9" data-uid="24f06a46ea08c03c" title="RE10K #5">
+        <span class="scene-tag">RE10K</span>
+        <img src="./assets/nvs-visual_g-ray/re10k_5_ref0.png?v=b1da918d0e" alt="RE10K 5 Ref 0" class="ref-image ref-16x9">
+        <img src="./assets/nvs-visual_g-ray/re10k_5_ref1.png?v=b1da918d0e" alt="RE10K 5 Ref 1" class="ref-image ref-16x9">
+      </div>
+      <div class="scene-item" data-scene="0" data-dataset="objaverse" data-aspect="1x1" data-uid="16afcdd576cd4871b0907624a3d50243" title="Objaverse #0 16afcdd5">
+        <span class="scene-tag">Objv</span>
+        <img src="./assets/nvs-visual_g-ray/objaverse_0_ref0.png?v=b1da918d0e" alt="Objaverse 0 Ref 0" class="ref-image">
+        <img src="./assets/nvs-visual_g-ray/objaverse_0_ref1.png?v=b1da918d0e" alt="Objaverse 0 Ref 1" class="ref-image">
+        <img src="./assets/nvs-visual_g-ray/objaverse_0_ref2.png?v=b1da918d0e" alt="Objaverse 0 Ref 2" class="ref-image">
+        <img src="./assets/nvs-visual_g-ray/objaverse_0_ref3.png?v=b1da918d0e" alt="Objaverse 0 Ref 3" class="ref-image">
+      </div>
+      <div class="scene-item" data-scene="1" data-dataset="objaverse" data-aspect="1x1" data-uid="91951edd3e2348de96bce4a63cdfeca0" title="Objaverse #1 91951edd">
+        <span class="scene-tag">Objv</span>
+        <img src="./assets/nvs-visual_g-ray/objaverse_1_ref0.png?v=b1da918d0e" alt="Objaverse 1 Ref 0" class="ref-image">
+        <img src="./assets/nvs-visual_g-ray/objaverse_1_ref1.png?v=b1da918d0e" alt="Objaverse 1 Ref 1" class="ref-image">
+        <img src="./assets/nvs-visual_g-ray/objaverse_1_ref2.png?v=b1da918d0e" alt="Objaverse 1 Ref 2" class="ref-image">
+        <img src="./assets/nvs-visual_g-ray/objaverse_1_ref3.png?v=b1da918d0e" alt="Objaverse 1 Ref 3" class="ref-image">
+      </div>
+      <div class="scene-item" data-scene="2" data-dataset="objaverse" data-aspect="1x1" data-uid="743b1d7d5eab4e3b94782455a8eb7f2e" title="Objaverse #2 743b1d7d">
+        <span class="scene-tag">Objv</span>
+        <img src="./assets/nvs-visual_g-ray/objaverse_2_ref0.png?v=b1da918d0e" alt="Objaverse 2 Ref 0" class="ref-image">
+        <img src="./assets/nvs-visual_g-ray/objaverse_2_ref1.png?v=b1da918d0e" alt="Objaverse 2 Ref 1" class="ref-image">
+        <img src="./assets/nvs-visual_g-ray/objaverse_2_ref2.png?v=b1da918d0e" alt="Objaverse 2 Ref 2" class="ref-image">
+        <img src="./assets/nvs-visual_g-ray/objaverse_2_ref3.png?v=b1da918d0e" alt="Objaverse 2 Ref 3" class="ref-image">
+      </div>
+      <div class="scene-item" data-scene="3" data-dataset="objaverse" data-aspect="1x1" data-uid="b916c0a5dd434a8f9a4cb8b3871194bc" title="Objaverse #3 b916c0a5">
+        <span class="scene-tag">Objv</span>
+        <img src="./assets/nvs-visual_g-ray/objaverse_3_ref0.png?v=b1da918d0e" alt="Objaverse 3 Ref 0" class="ref-image">
+        <img src="./assets/nvs-visual_g-ray/objaverse_3_ref1.png?v=b1da918d0e" alt="Objaverse 3 Ref 1" class="ref-image">
+        <img src="./assets/nvs-visual_g-ray/objaverse_3_ref2.png?v=b1da918d0e" alt="Objaverse 3 Ref 2" class="ref-image">
+        <img src="./assets/nvs-visual_g-ray/objaverse_3_ref3.png?v=b1da918d0e" alt="Objaverse 3 Ref 3" class="ref-image">
+      </div>
+      <div class="scene-item" data-scene="4" data-dataset="objaverse" data-aspect="1x1" data-uid="dbe5feca2bf9483c8ff2741bcc51add1" title="Objaverse #4 dbe5feca">
+        <span class="scene-tag">Objv</span>
+        <img src="./assets/nvs-visual_g-ray/objaverse_4_ref0.png?v=b1da918d0e" alt="Objaverse 4 Ref 0" class="ref-image">
+        <img src="./assets/nvs-visual_g-ray/objaverse_4_ref1.png?v=b1da918d0e" alt="Objaverse 4 Ref 1" class="ref-image">
+        <img src="./assets/nvs-visual_g-ray/objaverse_4_ref2.png?v=b1da918d0e" alt="Objaverse 4 Ref 2" class="ref-image">
+        <img src="./assets/nvs-visual_g-ray/objaverse_4_ref3.png?v=b1da918d0e" alt="Objaverse 4 Ref 3" class="ref-image">
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const container = document.getElementById('nvs-video-container-fov-unified');
+  const slider = document.getElementById('comparison-slider-fov-unified');
+  const videoLeft = document.getElementById('video-left-fov-unified');
+  const videoRight = document.getElementById('video-right-fov-unified');
+  if (!container || !videoLeft || !videoRight) return;
+
+  let isDragging = false;
+  function updateSliderPosition(clientX) {
+    const rect = container.getBoundingClientRect();
+    let x = clientX - rect.left;
+    x = Math.max(0, Math.min(x, rect.width));
+    const percent = (x / rect.width) * 100;
+    slider.style.left = `${percent}%`;
+    videoLeft.style.clipPath = `inset(0 ${100 - percent}% 0 0)`;
+    videoRight.style.clipPath = `inset(0 0 0 ${percent}%)`;
+  }
+  slider.addEventListener('mousedown', () => { isDragging = true; });
+  document.addEventListener('mouseup', () => { isDragging = false; });
+  document.addEventListener('mousemove', (e) => { if (isDragging) updateSliderPosition(e.clientX); });
+  slider.addEventListener('touchstart', () => { isDragging = true; });
+  document.addEventListener('touchend', () => { isDragging = false; });
+  document.addEventListener('touchmove', (e) => {
+    if (isDragging && e.touches.length > 0) updateSliderPosition(e.touches[0].clientX);
+  });
+
+  videoLeft.addEventListener('play', () => {
+    videoRight.currentTime = videoLeft.currentTime;
+    videoRight.play().catch(() => {});
+  });
+  videoLeft.addEventListener('pause', () => videoRight.pause());
+  videoLeft.addEventListener('seeked', () => { videoRight.currentTime = videoLeft.currentTime; });
+
+  const methodNames = { 'gt': 'Ground Truth', 'plucker': 'Plücker', 'gta': 'GTA', 'prope': 'PRoPE', 'rayrope': 'RayRoPE', 'gta_g_ray': 'GTA + G-ray', 'rayrope_g_ray': 'RayRoPE + G-ray' };
+  const methodFileNames = { 'gt': 'gt', 'plucker': 'Plucker_pred', 'gta': 'GTA_pred', 'prope': 'PRoPE_pred', 'rayrope': 'RayRoPE_pred', 'gta_g_ray': 'GTA_G-ray_fs10_pred', 'rayrope_g_ray': 'RayRoPE_G-ray_pred' };
+  const assetRoots = { 're10k': './assets/nvs-visual_g-ray', 'objaverse': './assets/nvs-visual_g-ray' };
+  const prefixes = { 're10k': 're10k', 'objaverse': 'objaverse' };
+
+  let currentScene = '0';
+  let currentDataset = 're10k';
+  let leftMethod = 'rayrope';
+  let rightMethod = 'rayrope_g_ray';
+  let enabled = false;
+
+  const assetVersion = 'b1da918d0e';
+  function mediaUrl(dataset, scene, methodKey) {
+    const file = methodFileNames[methodKey];
+    if (!file) return '';
+    // ?v= busts stale browser cache after scene-set replacements (same filenames).
+    return `${assetRoots[dataset]}/${prefixes[dataset]}_${scene}_${file}.mp4?v=${assetVersion}`;
+  }
+
+  function updateVideos() {
+    if (!enabled) return;
+    const leftSrc = mediaUrl(currentDataset, currentScene, leftMethod);
+    const rightSrc = mediaUrl(currentDataset, currentScene, rightMethod);
+    if (!leftSrc || !rightSrc) return;
+    // Direct assign (same as other NVS sections) so label always matches src.
+    videoLeft.src = leftSrc;
+    videoRight.src = rightSrc;
+    document.getElementById('label-left-fov-unified').textContent = methodNames[leftMethod];
+    document.getElementById('label-right-fov-unified').textContent = methodNames[rightMethod];
+    videoLeft.load();
+    videoRight.load();
+    Promise.all([videoLeft.play().catch(() => {}), videoRight.play().catch(() => {})]);
+  }
+
+  function enableVideos() {
+    if (enabled) return;
+    enabled = true;
+    updateVideos();
+  }
+
+  document.querySelectorAll('#left-method-selector-fov-unified button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#left-method-selector-fov-unified button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      leftMethod = btn.dataset.method;
+      updateVideos();
+    });
+  });
+  document.querySelectorAll('#right-method-selector-fov-unified button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#right-method-selector-fov-unified button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      rightMethod = btn.dataset.method;
+      updateVideos();
+    });
+  });
+  document.querySelectorAll('#scene-selector-fov-unified .scene-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('#scene-selector-fov-unified .scene-item').forEach(t => t.classList.remove('active'));
+      item.classList.add('active');
+      currentScene = item.dataset.scene;
+      currentDataset = item.dataset.dataset;
+      updateVideos();
+    });
+  });
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => { if (entry.isIntersecting) { enableVideos(); observer.disconnect(); } });
+    }, { rootMargin: '200px 0px' });
+    observer.observe(container);
+  } else {
+    enableVideos();
+  }
+});
+</script>
+
+<!-- Section 9: Cross-view attention diagnostic (Paper Fig. 8) -->
+<section class="section" id="cross-view-attention">
+  <div class="container is-max-desktop">
+    <h2 class="title is-4">G-ray Aligns Cross-View Attention under FoV Variation</h2>
+    <div class="content has-text-justified">
+      <p>
+        We visualize cross-view attention on ETH3D wide/zoom pairs, with the red boxes marking the shared FoV.
+        By parameterizing relative position with camera-local ray angles, G-ray keeps attention concentrated in the geometrically overlapping region, including weakly textured scenes where image-plane grid RoPE can spread beyond the overlap.
+        The position-only maps in the right column isolate this angular prior from image content.
+      </p>
+    </div>
+
+    <figure class="content has-text-centered" style="margin-top: 1rem; margin-bottom: 0;">
+      <img
+        src="./assets/figure_8_cross_view_attention.png"
+        alt="Cross-view attention maps for wide and zoom ETH3D image pairs comparing MapAnything, VGGT, and G-ray"
+        loading="lazy"
+        style="width: 100%; max-width: 1100px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);"
+      />
+      <figcaption class="is-size-7 has-text-grey" style="margin-top: 0.6rem;">
+        Cross-view attention and content-free positional priors under FoV heterogeneity.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- Acknowledgements Section -->
+<!-- Temporarily hidden; content TBD. -->
+<section class="section" id="acknowledgements" hidden>
+  <div class="container is-max-desktop">
+    <h2 class="title is-4">Acknowledgements</h2>
+    <div class="content has-text-justified">
+      <p></p>
+    </div>
+  </div>
+</section>
+
+<!-- Citation Section -->
+<!-- Temporarily hidden; bibtex TBD. -->
+<section class="section" id="citation" style="padding-top: 1rem;" hidden>
+  <div class="container is-max-desktop">
+    <h2 class="title is-4">Citation</h2>
+    <div class="content">
+      <pre style="background-color: #f5f5f5; padding: 1rem; border-radius: 8px; overflow-x: auto;"><code></code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer" style="padding: 1.5rem 0;">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content has-text-centered">
+          <p style="margin: 0.2rem 0;">
+            This webpage template is adapted from 
+            <a href="https://rayrope.github.io/" target="_blank" rel="noreferrer">RayRoPE</a>
+            and
+            <a href="https://github.com/nerfies/nerfies.github.io" target="_blank" rel="noreferrer">Nerfies</a>
+            under a <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a> License.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Custom Video Player Controls -->
+<script>
+// Generic video player setup function
+function setupVideoPlayer(videoId, playPauseBtnId, progressContainerId, progressBarId, timeDisplayId, options = {}) {
+  const video = document.getElementById(videoId);
+  const playPauseBtn = document.getElementById(playPauseBtnId);
+  const progressContainer = document.getElementById(progressContainerId);
+  const progressBar = document.getElementById(progressBarId);
+  const timeDisplay = document.getElementById(timeDisplayId);
+
+  if (!video || !playPauseBtn || !progressContainer || !progressBar || !timeDisplay) return;
+
+  // Format time as M:SS
+  function formatTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  }
+
+  // Update play/pause button icon
+  function updatePlayPauseIcon() {
+    const icon = playPauseBtn.querySelector('i');
+    if (video.paused) {
+      icon.classList.remove('fa-pause');
+      icon.classList.add('fa-play');
+    } else {
+      icon.classList.remove('fa-play');
+      icon.classList.add('fa-pause');
+    }
+  }
+
+  // Update progress bar and time display
+  function updateProgress() {
+    if (video.duration) {
+      const percent = (video.currentTime / video.duration) * 100;
+      progressBar.style.width = percent + '%';
+      timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+    }
+  }
+
+  function togglePlayPause() {
+    if (video.paused) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  }
+
+  playPauseBtn.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    togglePlayPause();
+  });
+
+  video.addEventListener('click', togglePlayPause);
+
+  // Drag to seek
+  let isDragging = false;
+
+  function seek(e) {
+    if (!video.duration) return;
+    const rect = progressContainer.getBoundingClientRect();
+    let percent = (e.clientX - rect.left) / rect.width;
+    percent = Math.max(0, Math.min(1, percent));
+    video.currentTime = percent * video.duration;
+    updateProgress();
+  }
+
+  progressContainer.addEventListener('mousedown', function(e) {
+    e.preventDefault();
+    isDragging = true;
+    progressContainer.classList.add('dragging');
+    seek(e);
+  });
+
+  document.addEventListener('mousemove', function(e) {
+    if (isDragging) {
+      e.preventDefault();
+      seek(e);
+    }
+  });
+
+  document.addEventListener('mouseup', function() {
+    if (isDragging) {
+      isDragging = false;
+      progressContainer.classList.remove('dragging');
+    }
+  });
+
+  // Touch events for mobile
+  function seekTouch(touch) {
+    if (!video.duration) return;
+    const rect = progressContainer.getBoundingClientRect();
+    let percent = (touch.clientX - rect.left) / rect.width;
+    percent = Math.max(0, Math.min(1, percent));
+    video.currentTime = percent * video.duration;
+    updateProgress();
+  }
+
+  progressContainer.addEventListener('touchstart', function(e) {
+    isDragging = true;
+    progressContainer.classList.add('dragging');
+    const touch = e.touches[0];
+    seekTouch(touch);
+  }, { passive: true });
+
+  document.addEventListener('touchmove', function(e) {
+    if (isDragging) {
+      const touch = e.touches[0];
+      seekTouch(touch);
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchend', function() {
+    if (isDragging) {
+      isDragging = false;
+      progressContainer.classList.remove('dragging');
+    }
+  });
+
+  // Event listeners for video
+  video.addEventListener('timeupdate', updateProgress);
+  video.addEventListener('play', updatePlayPauseIcon);
+  video.addEventListener('pause', updatePlayPauseIcon);
+  video.addEventListener('loadedmetadata', function() {
+    timeDisplay.textContent = `${formatTime(video.currentTime || 0)} / ${formatTime(video.duration)}`;
+    updateProgress();
+  });
+
+  // Handle video end - stay at last frame
+  if (options.pauseOnEnd) {
+    video.addEventListener('ended', function() {
+      video.pause();
+      updatePlayPauseIcon();
+    });
+  }
+
+  function ensureVideoLoaded() {
+    const dataSrc = video.getAttribute('data-src');
+    if (!dataSrc) return;
+    if (video.currentSrc || video.getAttribute('src')) return;
+    video.src = dataSrc;
+  }
+
+  // Initialize
+  updatePlayPauseIcon();
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          ensureVideoLoaded();
+          observer.disconnect();
+        }
+      });
+    }, { rootMargin: '200px 0px' });
+    observer.observe(video);
+  } else {
+    ensureVideoLoaded();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  // Setup teaser video (pause on end to stay at last frame)
+  setupVideoPlayer('teaser-video', 'teaser-play-pause-btn', 'teaser-progress-container', 'teaser-progress-bar', 'teaser-time-display', { pauseOnEnd: true });
+
+});
+</script>
+
+<!-- Stereo Point Cloud Visualization Script -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // 2×2 paper-aligned panel order: GT | G-ray (w/C)
+  //                                 MapAnything (w/C) | VGGT-Ω (w/o C)
+  // Notation matches main.tex (w/C = supplied calibration; w/o C = image-only).
+  const methodLabels = {
+    'gt': 'Ground Truth',
+    'g_ray_pred': 'G-ray (w/C)',
+    'mapa_csfm_pred': 'MapAnything (w/C)',
+    'vggt_omega_pred': 'VGGT-Ω (w/o C)',
+  };
+
+  const PAPER_COMPARE_METHODS = ['gt', 'g_ray_pred', 'mapa_csfm_pred', 'vggt_omega_pred'];
+  const datasetMethodOrder = {
+    '130_ETH3DWAI': PAPER_COMPARE_METHODS,
+    '300_ScanNetPPMixedFisheyeWAI': PAPER_COMPARE_METHODS,
+    'PandaSet6Cam': PAPER_COMPARE_METHODS,
+  };
+  const defaultMethodOrder = PAPER_COMPARE_METHODS;
+
+  const datasetLabels = {
+    '130_ETH3DWAI': 'ETH3D (zoom×3)',
+    'PandaSet6Cam': 'PandaSet-6Cam',
+    '300_ScanNetPPMixedFisheyeWAI': 'ScanNet++ Fisheye+Pinhole'
+  };
+  const datasetDisplayOrder = [
+    '300_ScanNetPPMixedFisheyeWAI',
+    'PandaSet6Cam',
+    '130_ETH3DWAI',
+  ];
+
+  const PC_ROOT = './assets/pointclouds';
+  const PC_ASSET_VERSION = '202608261658';
+  const PANDASET_DATASETS = new Set(['PandaSet6Cam']);
+  let datasets = [];            // [{dataset, scenes:[{id,image,methods,missing}]}]
+  let currentDataset = null;
+  let currentStereoScene = null;
+  let currentMethods = [];      // method keys for the active dataset
+  let stereoInitialized = false;
+
+  const commonConfig = { responsive: true, displayModeBar: false };
+
+  function methodToContainerId(method) {
+    return 'pointcloud-' + method.replace(/_/g, '-');
+  }
+
+  function getMethodsForDataset(datasetName, scenes) {
+    const preferred = datasetMethodOrder[datasetName] || defaultMethodOrder;
+    // Strict paper set only — never append DA3 / VGGT / MapAnything-24V extras.
+    const available = new Set();
+    (scenes || []).forEach(sc => (sc.methods || []).forEach(m => available.add(m)));
+    if (available.size === 0) return preferred.slice();
+    return preferred.filter(m => available.has(m));
+  }
+
+  function rebuildMethodGrid(methods) {
+    const grid = document.querySelector('.stereo-pointcloud-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    methods.forEach(method => {
+      const item = document.createElement('div');
+      item.className = 'stereo-pointcloud-item';
+      const container = document.createElement('div');
+      container.id = methodToContainerId(method);
+      container.className = 'pointcloud-container';
+      const label = document.createElement('p');
+      label.textContent = methodLabels[method] || method;
+      item.appendChild(container);
+      item.appendChild(label);
+      grid.appendChild(item);
+    });
+    currentMethods = methods.slice();
+  }
+
+  function decodeBdata(field) {
+    if (!field || typeof field !== 'object' || !field.bdata || !field.dtype) return field;
+    const binary = atob(field.bdata);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    const buffer = bytes.buffer;
+    switch (field.dtype) {
+      case 'f4':
+        return new Float32Array(buffer);
+      case 'f8':
+        return new Float64Array(buffer);
+      case 'i4':
+        return new Int32Array(buffer);
+      case 'u1':
+        return new Uint8Array(buffer);
+      default:
+        return field;
+    }
+  }
+
+  function _toNumberArray(v) {
+    if (!v) return [];
+    if (typeof v.length === 'number') return Array.from(v);
+    return [];
+  }
+
+  function _percentile(sortedArr, p) {
+    if (!sortedArr.length) return 0;
+    const idx = (sortedArr.length - 1) * p;
+    const lo = Math.floor(idx);
+    const hi = Math.ceil(idx);
+    if (lo === hi) return sortedArr[lo];
+    return sortedArr[lo] * (hi - idx) + sortedArr[hi] * (idx - lo);
+  }
+
+  function _robustRange(values, loP = 0.01, hiP = 0.99, marginRatio = 0.08) {
+    const s = values.slice().sort((a, b) => a - b);
+    let lo = _percentile(s, loP);
+    let hi = _percentile(s, hiP);
+    if (!(hi > lo)) {
+      lo = s[0];
+      hi = s[s.length - 1];
+    }
+    const span = Math.max(hi - lo, 1e-3);
+    return [lo - marginRatio * span, hi + marginRatio * span];
+  }
+
+  function sceneLayoutFromXYZ(x, y, z) {
+    const xr = _robustRange(x);
+    const zr = _robustRange(z);
+    // PandaSet GT LiDAR is a ~8–10 m slab in camera-Y (down). A tight GT
+    // range hides MapAnything / VGGT-Ω points that sit below the road, so
+    // G-ray looks similar to a cropped view. Open Y asymmetrically
+    // (more below-ground) in the *shared* box: G-ray stays a thin
+    // layer, other methods fill the extra height with messy ground.
+    const yCore = _robustRange(y);
+    let yr = yCore;
+    if (PANDASET_DATASETS.has(currentDataset)) {
+      const span = Math.max(yCore[1] - yCore[0], 1e-3);
+      yr = [yCore[0] - 0.25 * span, yCore[1] + 0.80 * span];
+    }
+    const sx = Math.max(xr[1] - xr[0], 1e-3);
+    const sy = Math.max(yr[1] - yr[0], 1e-3);
+    const sz = Math.max(zr[1] - zr[0], 1e-3);
+    const norm = Math.max(sx, sy, sz);
+    return {
+      aspectmode: 'manual',
+      aspectratio: { x: sx / norm, y: sy / norm, z: sz / norm },
+      xaxis: { visible: false, range: xr },
+      yaxis: { visible: false, range: yr },
+      zaxis: { visible: false, range: zr },
+      camera: {
+        eye: { x: 0.8, y: 1.12, z: 0.08 }
+      }
+    };
+  }
+
+  async function fetchPointCloudTraces(scene, method) {
+    const jsonPath = `${PC_ROOT}/${currentDataset}/${scene}_3d_pointcloud_${method}.json?v=${PC_ASSET_VERSION}`;
+    const response = await fetch(jsonPath);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const plotData = await response.json();
+    if (!plotData.data || !Array.isArray(plotData.data)) {
+      throw new Error('Invalid point cloud JSON');
+    }
+    return plotData.data.map((trace) => {
+      const updated = { ...trace };
+      updated.x = decodeBdata(trace.x);
+      updated.y = decodeBdata(trace.y);
+      updated.z = decodeBdata(trace.z);
+      if (updated.marker && typeof updated.marker === 'object') {
+        updated.marker = { ...updated.marker, size: 1 };
+      }
+      updated.hoverinfo = 'skip';
+      updated.hovertemplate = '';
+      updated.showlegend = false;
+      return updated;
+    });
+  }
+
+  async function loadPointCloud(scene, method, sharedScene) {
+    const containerId = methodToContainerId(method);
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    try {
+      container.innerHTML = '';
+      const traces = await fetchPointCloudTraces(scene, method);
+      if (!window.Plotly) {
+        throw new Error('Plotly not loaded');
+      }
+
+      // Prefer precomputed GT ranges so the first paint already matches.
+      let sceneLayout = sharedScene;
+      if (!sceneLayout) {
+        const x = _toNumberArray(traces[0].x);
+        const y = _toNumberArray(traces[0].y);
+        const z = _toNumberArray(traces[0].z);
+        sceneLayout = sceneLayoutFromXYZ(x, y, z);
+      }
+
+      await Plotly.newPlot(containerId, traces, {
+        autosize: true,
+        margin: { l: 0, r: 0, t: 0, b: 0 },
+        scene: sceneLayout,
+        hovermode: false,
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)'
+      }, commonConfig);
+    } catch (error) {
+      console.error(`Error loading point cloud ${currentDataset}/${scene} ${method}:`, error);
+      container.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#999;">Failed to load</div>`;
+    }
+  }
+
+  async function loadAllPointClouds(scene) {
+    currentMethods.forEach(method => {
+      const container = document.getElementById(methodToContainerId(method));
+      if (container) {
+        container.__cameraSyncBound = false;
+        container.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#999;">Loading...</div>`;
+      }
+    });
+
+    // Build shared axis ranges from GT first, then plot every method with them
+    // so panels never flash with per-cloud auto-fit bounds.
+    let sharedScene = null;
+    const refMethod = currentMethods.includes('gt') ? 'gt' : currentMethods[0];
+    try {
+      const refTraces = await fetchPointCloudTraces(scene, refMethod);
+      sharedScene = sceneLayoutFromXYZ(
+        _toNumberArray(refTraces[0].x),
+        _toNumberArray(refTraces[0].y),
+        _toNumberArray(refTraces[0].z)
+      );
+    } catch (error) {
+      console.warn('Failed to build shared GT ranges; falling back per method.', error);
+    }
+
+    await Promise.all(currentMethods.map(method => loadPointCloud(scene, method, sharedScene)));
+    wireCameraSync();
+  }
+
+  function cloneVec(v, fallback) {
+    const s = v || fallback || { x: 0, y: 0, z: 0 };
+    return { x: +s.x || 0, y: +s.y || 0, z: +s.z || 0 };
+  }
+
+  function cloneCamera(cam) {
+    if (!cam || !cam.eye) return null;
+    return {
+      eye: cloneVec(cam.eye),
+      center: cloneVec(cam.center, { x: 0, y: 0, z: 0 }),
+      up: cloneVec(cam.up, { x: 0, y: 0, z: 1 }),
+      projection: { type: (cam.projection && cam.projection.type) || 'perspective' }
+    };
+  }
+
+  function getGlScene(el) {
+    return el && el._fullLayout && el._fullLayout.scene && el._fullLayout.scene._scene;
+  }
+
+  // Live GL camera during drag; _fullLayout.scene.camera is only saved on mouseup/wheel.
+  function getLiveCamera(el, eventData) {
+    const scene = getGlScene(el);
+    if (scene && typeof scene.getCamera === 'function') {
+      const live = cloneCamera(scene.getCamera());
+      if (live) return live;
+    }
+    if (eventData && eventData['scene.camera']) {
+      return cloneCamera(eventData['scene.camera']);
+    }
+    const stored = (el && el._fullLayout && el._fullLayout.scene && el._fullLayout.scene.camera) ||
+      (el && el.layout && el.layout.scene && el.layout.scene.camera);
+    const base = cloneCamera(stored);
+    if (!base || !eventData) return base;
+    if (eventData['scene.camera.eye']) base.eye = cloneVec(eventData['scene.camera.eye']);
+    if (eventData['scene.camera.center']) base.center = cloneVec(eventData['scene.camera.center']);
+    if (eventData['scene.camera.up']) base.up = cloneVec(eventData['scene.camera.up']);
+    return base;
+  }
+
+  function applyCamera(el, camera) {
+    if (!el || !camera) return;
+    const cam = cloneCamera(camera);
+    if (!cam) return;
+    const scene = getGlScene(el);
+    if (scene && typeof scene.setViewport === 'function') {
+      const aspectratio = (el._fullLayout.scene && el._fullLayout.scene.aspectratio) ||
+        (scene.fullSceneLayout && scene.fullSceneLayout.aspectratio) ||
+        { x: 1, y: 1, z: 1 };
+      const currentProj = scene.fullSceneLayout && scene.fullSceneLayout.camera &&
+        scene.fullSceneLayout.camera.projection && scene.fullSceneLayout.camera.projection.type;
+      if (currentProj) cam.projection = { type: currentProj };
+      scene.setViewport({ camera: cam, aspectratio: aspectratio });
+      if (scene.glplot && typeof scene.glplot.redraw === 'function') {
+        scene.glplot.redraw();
+      }
+    }
+    if (el.layout) {
+      if (!el.layout.scene) el.layout.scene = {};
+      el.layout.scene.camera = cloneCamera(cam);
+    }
+    if (el._fullLayout && el._fullLayout.scene) {
+      el._fullLayout.scene.camera = cloneCamera(cam);
+    }
+  }
+
+  function isCameraRelayout(eventData) {
+    if (!eventData) return false;
+    return Object.keys(eventData).some((k) => k === 'scene.camera' || k.startsWith('scene.camera.'));
+  }
+
+  function wireCameraSync() {
+    const containerIds = currentMethods.map(methodToContainerId);
+    let raf = 0;
+    let pending = null;
+
+    const pushCamera = () => {
+      raf = 0;
+      if (!pending) return;
+      const { sourceId, camera } = pending;
+      pending = null;
+      containerIds.forEach((targetId) => {
+        if (targetId === sourceId) return;
+        const targetEl = document.getElementById(targetId);
+        if (!targetEl || !targetEl._fullLayout) return;
+        applyCamera(targetEl, camera);
+      });
+    };
+
+    containerIds.forEach((sourceId) => {
+      const sourceEl = document.getElementById(sourceId);
+      if (!sourceEl) return;
+      if (sourceEl.__cameraSyncBound) return;
+      sourceEl.__cameraSyncBound = true;
+
+      const syncCamera = (eventData) => {
+        if (!isCameraRelayout(eventData)) return;
+        const camera = getLiveCamera(sourceEl, eventData);
+        if (!camera) return;
+        pending = { sourceId, camera };
+        if (raf) cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(pushCamera);
+      };
+
+      sourceEl.on('plotly_relayouting', syncCamera);
+      sourceEl.on('plotly_relayout', syncCamera);
+    });
+  }
+
+  function switchDataset(datasetName) {
+    const ds = datasets.find(d => d.dataset === datasetName);
+    if (!ds) return;
+    currentDataset = datasetName;
+    const methods = getMethodsForDataset(datasetName, ds.scenes);
+    rebuildMethodGrid(methods);
+    currentStereoScene = ds.scenes[0].id;
+    buildSceneSelector();
+    loadAllPointClouds(currentStereoScene);
+  }
+
+  function buildDatasetSelector() {
+    const sel = document.getElementById('pointcloud-dataset-selector');
+    if (!sel) return;
+    sel.innerHTML = '';
+    datasets.forEach((ds) => {
+      const btn = document.createElement('button');
+      btn.textContent = datasetLabels[ds.dataset] || ds.dataset;
+      btn.dataset.dataset = ds.dataset;
+      if (ds.dataset === currentDataset) btn.classList.add('active');
+      btn.addEventListener('click', () => {
+        if (ds.dataset === currentDataset) return;
+        document.querySelectorAll('#pointcloud-dataset-selector button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        switchDataset(ds.dataset);
+      });
+      sel.appendChild(btn);
+    });
+  }
+
+  function buildSceneSelector() {
+    const sel = document.getElementById('stereo-scene-selector');
+    if (!sel) return;
+    sel.innerHTML = '';
+    const ds = datasets.find(d => d.dataset === currentDataset);
+    if (!ds) return;
+    ds.scenes.forEach((sc) => {
+      const item = document.createElement('div');
+      item.className = 'scene-item' + (sc.id === currentStereoScene ? ' active' : '');
+      item.dataset.scene = sc.id;
+      item.title = sc.id;
+      const img = document.createElement('img');
+      img.className = 'ref-image' + (PANDASET_DATASETS.has(currentDataset) ? ' ref-image-wide' : '');
+      img.alt = `Scene ${sc.id}`;
+      img.src = sc.image
+        ? `${sc.image}${sc.image.includes('?') ? '&' : '?'}v=${PC_ASSET_VERSION}`
+        : '';
+      item.appendChild(img);
+      const cap = document.createElement('div');
+      cap.className = 'scene-id-label';
+      cap.textContent = sc.id;
+      item.appendChild(cap);
+      item.addEventListener('click', () => {
+        document.querySelectorAll('#stereo-scene-selector .scene-item').forEach(t => t.classList.remove('active'));
+        item.classList.add('active');
+        currentStereoScene = sc.id;
+        loadAllPointClouds(currentStereoScene);
+      });
+      sel.appendChild(item);
+    });
+  }
+
+  async function initPointclouds() {
+    if (stereoInitialized) return;
+    try {
+      const resp = await fetch(`${PC_ROOT}/manifest.json?v=${PC_ASSET_VERSION}`);
+      if (!resp.ok) throw new Error(`manifest HTTP ${resp.status}`);
+      const top = await resp.json();
+
+      datasets = await Promise.all(top.map(async (entry) => {
+        const r = await fetch(`${PC_ROOT}/${entry.dataset}/scenes_manifest.json?v=${PC_ASSET_VERSION}`);
+        const scenes = r.ok ? await r.json() : [];
+        return { dataset: entry.dataset, scenes };
+      }));
+      datasets = datasets.filter(d => d.scenes.length > 0);
+      // Stable display order
+      datasets.sort((a, b) => {
+        const ia = datasetDisplayOrder.indexOf(a.dataset);
+        const ib = datasetDisplayOrder.indexOf(b.dataset);
+        const sa = ia === -1 ? 999 : ia;
+        const sb = ib === -1 ? 999 : ib;
+        if (sa !== sb) return sa - sb;
+        return a.dataset.localeCompare(b.dataset);
+      });
+      if (datasets.length === 0) {
+        throw new Error('No scenes found in manifest');
+      }
+
+      currentDataset = datasets[0].dataset;
+      currentStereoScene = datasets[0].scenes[0].id;
+      rebuildMethodGrid(getMethodsForDataset(currentDataset, datasets[0].scenes));
+      buildDatasetSelector();
+      buildSceneSelector();
+      stereoInitialized = true;
+      loadAllPointClouds(currentStereoScene);
+    } catch (err) {
+      console.error('Point cloud init failed:', err);
+      const grid = document.querySelector('.stereo-pointcloud-grid');
+      if (grid) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#999;padding:2rem;">Failed to load point cloud data.</div>`;
+      }
+    }
+  }
+
+  function initStereoWhenVisible() {
+    if ('IntersectionObserver' in window) {
+      const section = document.getElementById('depth-estimation');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            initPointclouds();
+            observer.disconnect();
+          }
+        });
+      }, { rootMargin: '200px 0px' });
+      if (section) observer.observe(section);
+    } else {
+      initPointclouds();
+    }
+  }
+
+  initStereoWhenVisible();
+});
+
+</script>
+
+</body>
+</html>

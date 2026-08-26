@@ -1,0 +1,39 @@
+[
+  {
+    "dataset": "130_ETH3DWAI",
+    "n_scenes": 5,
+    "n_methods_per_scene": 4,
+    "scenes": [
+      "kicker_0009",
+      "terrains_0005",
+      "terrains_0006",
+      "terrains_0007",
+      "terrains_0009"
+    ]
+  },
+  {
+    "dataset": "300_ScanNetPPMixedFisheyeWAI",
+    "n_scenes": 6,
+    "n_methods_per_scene": 4,
+    "scenes": [
+      "c4c04e6d6c_seq03",
+      "0d2ee665be_0002",
+      "25f3b7a318_0001",
+      "3db0a1c8f3_0005",
+      "c4c04e6d6c_0002",
+      "e7af285f7d_0005"
+    ]
+  },
+  {
+    "dataset": "PandaSet6Cam",
+    "n_scenes": 5,
+    "n_methods_per_scene": 4,
+    "scenes": [
+      "028_0001",
+      "039_0000",
+      "069_0000",
+      "070_0000",
+      "139_0000"
+    ]
+  }
+]
