@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="description"
-    content="G-ray: Ray-Level Relative Geometric Position Encoding for Multi-View Geometry Transformers under Camera Heterogeneity">
-  <meta name="keywords" content="positional encoding, multi-view transformer, 3D vision, RoPE">
+    content="G-ray: Ray-Level Relative Geometric Position Encoding in Multi-View Visual Transformers under Camera Heterogeneity">
+  <meta name="keywords" content="position encoding, multi-view vision, camera heterogeneity, 3D reconstruction, novel-view synthesis">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>G-ray: Ray-Level Relative Geometric Position Encoding for Multi-View Geometry Transformers under Camera Heterogeneity</title>
+  <title>G-ray: Ray-Level Relative Geometric Position Encoding in Multi-View Visual Transformers under Camera Heterogeneity</title>
   <link rel="icon" type="image/svg+xml" href="./assets/g-ray-symbol.svg">
   <link rel="alternate icon" type="image/png" href="./assets/g-ray-symbol.png">
 
@@ -39,6 +39,12 @@
 
     .publication-title {
       font-family: 'Google Sans', sans-serif;
+    }
+
+    .publication-authors .author-block {
+      display: inline-block;
+      white-space: nowrap;
+      margin: 0.1rem 0.35rem;
     }
 
     .tldr-section {
@@ -634,22 +640,27 @@
             <!-- <span style="color: #3273dc; font-weight: 700;">Geometric-Grounded Positional Encoding</span>
             <span style="font-weight: 400; color: #666;">for</span>
             <span style="color: #c9a227; font-style: italic; font-weight: 500;">Multi-View Transformers</span> -->
-            Ray-Level Relative Geometric Position Encoding for Multi-View Geometry Transformers under Camera Heterogeneity
+            Ray-Level Relative Geometric Position Encoding in Multi-View Visual Transformers under Camera Heterogeneity
         </h3>
 
           <div class="is-size-5 publication-authors">
-            <span class="author-block">Shuo Zhang<sup>1</sup>&nbsp;&nbsp;</span>
-            <span class="author-block">Xin Su<sup>1</sup>&nbsp;&nbsp;</span>
-            <span class="author-block">Wei Wang<sup>1</sup>&nbsp;&nbsp;</span>
-            <span class="author-block">Jun Liu<sup>1</sup>&nbsp;&nbsp;</span>
-            <span class="author-block">Xinrui Zeng<sup>1</sup>&nbsp;&nbsp;</span>
-            <span class="author-block">Yongsen Chen<sup>1</sup>&nbsp;&nbsp;</span>
+            <span class="author-block">Shuo Zhang<sup>1</sup></span>
+            <span class="author-block">Xin Su<sup>1</sup></span>
+            <span class="author-block">Wei Wang<sup>1</sup></span>
+            <span class="author-block">Jun Liu<sup>1</sup></span>
+            <span class="author-block">Xinrui Zeng<sup>1</sup></span>
+            <span class="author-block">Yongsen Chen<sup>1</sup></span>
+            <span class="author-block">Chenjie Wang<sup>3</sup></span>
+            <span class="author-block">Guibo Zhu<sup>2</sup></span>
+            <span class="author-block">Jinqiao Wang<sup>2</sup></span>
             <span class="author-block">Bin Luo<sup>1&dagger;</sup></span>
+            <span class="author-block">Liangpei Zhang<sup>1</sup></span>
           </div>
 
           <div class="is-size-6 publication-authors">
-            <span class="author-block"><sup>1</sup> Wuhan University</span>
-            <br>
+            <span class="author-block"><sup>1</sup> Wuhan University</span><br>
+            <span class="author-block"><sup>2</sup> Institute of Automation, Chinese Academy of Sciences and Wuhan AI Research</span><br>
+            <span class="author-block"><sup>3</sup> Rongyun Robot (Guizhou) Co., Ltd.</span><br>
             <span class="author-block"><sup>&dagger;</sup> Corresponding author.</span>
           </div>
 
@@ -684,20 +695,17 @@
       <summary class="abstract-summary">Abstract</summary>
       <div class="abstract-content">
         <p>
-          We study relative position encoding for multi-view geometry Transformers under camera heterogeneity, where input cameras differ in viewpoint and in imaging geometry such as FoV and projection model.
-          Existing relative position encodings commonly derive positional phases from image-plane coordinates.
-          Because the physical meaning of an image coordinate is defined by a view-specific projection, the same relation between viewing rays can receive different phases across cameras, providing an inconsistent geometric cue for cross-camera attention.
+          We study relative position encoding for multi-view visual Transformers under camera heterogeneity, including varying fields of view (FoVs) or projection models.
+          Existing rotary relative position encodings commonly use image-plane positional coordinates, producing projection-dependent relative phases and inconsistent geometric cues for cross-projection attention.
+          We introduce <strong>G-ray</strong>, a ray-level relative position encoding whose rotary phases are parameterized by camera-local ray angles.
+          The same camera-local ray pair induces the same relative phase across projections, providing projection-invariant positional consistency.
+          G-ray can be used directly or integrated with existing encodings, retaining complementary geometric cues without additional learned parameters.
         </p>
         <p>
-          We propose <strong>G-ray</strong>, a relative position encoding that lifts the positional coordinate from the image plane to camera-local ray-angle space.
-          Because a ray angle carries the same physical meaning in every camera, the rotary phase of a token pair is determined by the angular relation between their viewing rays, so the same relation receives the same phase whichever cameras it connects and heterogeneous views no longer require projection-specific treatment.
-          The encoding adds no learned parameters and retains complementary geometric cues already present in the underlying model.
-        </p>
-        <p>
-          Across a fixed automotive rig, controlled FoV variation, and mixed-projection ScanNet++ inputs, it leads all six three-dataset average metrics at 50 views among systems with complete results.
-          On the 16-view mixed-projection ScanNet++ setting, which combines non-pinhole DSLR views with pinhole iPhone views and uses ray-depth evaluation, G-ray reduces pointmap error from 0.227 to 0.059 and depth relative error from 0.180 to 0.047 relative to MapAnything with calibrated camera input.
-          A compact matched reconstruction ablation provides supporting evidence, favoring G-ray over grid-index RoPE and absolute CamRay conditioning on all six reported metrics within the evaluated low-budget protocol.
-          NVS experiments with GTA and RayRoPE further support the coordinate-replacement principle under viewpoint and imaging-geometry variation.
+          We validate G-ray in three host encodings, RoPE, GTA, and RayRoPE, across 3D reconstruction and novel-view synthesis (NVS).
+          Across three heterogeneous 3D reconstruction benchmarks at 50 views, G-ray leads all six averaged metrics and reduces mean pointmap relative error by 45.8% over MapAnything, with calibration supplied to both.
+          Trained exclusively on homogeneous pinhole images, the 3D reconstruction model handles mixed pinhole and non-pinhole inputs without retraining and remains competitive on homogeneous pinhole 3D reconstruction protocols.
+          For NVS, GTA and RayRoPE improve with G-ray under joint viewpoint and FoV variation.
         </p>
       </div>
     </details>
@@ -1045,33 +1053,42 @@ document.addEventListener('DOMContentLoaded', function () {
     <h2 class="title is-4">G-ray Aligns Cross-View Attention under FoV Variation</h2>
     <div class="content has-text-justified">
       <p>
-        We visualize cross-view attention on ETH3D wide/zoom pairs, with the red boxes marking the shared FoV.
-        By parameterizing relative position with camera-local ray angles, G-ray keeps attention concentrated in the geometrically overlapping region, including weakly textured scenes where image-plane grid RoPE can spread beyond the overlap.
-        The position-only maps in the right column isolate this angular prior from image content.
+        We visualize cross-view attention on ETH3D image pairs under controlled FoV variation.
+        The top two rows show wide-FoV images and their resized narrow-FoV crops.
+        Red rectangles mark the shared FoV, and dashed lines link each region to its crop.
+        Attention maps average wide-to-narrow responses over global-attention blocks and heads.
+        The right column shows position-only priors (PE-only), computed for the rotary encodings using constant query and key features before rotation.
+        In the weakly textured examples, G-ray concentrates attention more clearly within the shared FoV than grid-index RoPE.
+        Its PE-only prior reflects angular alignment, whereas the grid-index prior is nearly uniform.
       </p>
     </div>
 
     <figure class="content has-text-centered" style="margin-top: 1rem; margin-bottom: 0;">
       <img
-        src="./assets/figure_8_cross_view_attention.png"
-        alt="Cross-view attention maps for wide and zoom ETH3D image pairs comparing MapAnything, VGGT, and G-ray"
+        src="./assets/figure_10_cross_view_attention.png?v=202609141147"
+        alt="Cross-view attention under controlled FoV variation on ETH3D"
         loading="lazy"
         style="width: 100%; max-width: 1100px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);"
       />
       <figcaption class="is-size-7 has-text-grey" style="margin-top: 0.6rem;">
-        Cross-view attention and content-free positional priors under FoV heterogeneity.
+        Cross-view attention under controlled FoV variation on ETH3D.
+        The top two rows show wide-FoV images and their resized narrow-FoV crops.
+        Red rectangles mark the shared FoV, and dashed lines link each region to its crop.
+        Attention maps average wide-to-narrow responses over global-attention blocks and heads.
+        The right column shows position-only priors (PE-only).
       </figcaption>
     </figure>
   </div>
 </section>
 
 <!-- Acknowledgements Section -->
-<!-- Temporarily hidden; content TBD. -->
-<section class="section" id="acknowledgements" hidden>
+<section class="section" id="acknowledgements">
   <div class="container is-max-desktop">
     <h2 class="title is-4">Acknowledgements</h2>
     <div class="content has-text-justified">
-      <p></p>
+      <p>
+        This work was supported by the National Key R&amp;D Program of China under Grants 2022ZD0160601 and 2022YFB3903404.
+      </p>
     </div>
   </div>
 </section>
